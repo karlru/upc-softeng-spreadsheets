@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Page-1" id="TZVAgXqZ1qPgrx3og-hU">
-    <mxGraphModel dx="600" dy="918" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1036" dy="615" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -62,6 +62,14 @@
             <mxPoint x="-8" y="2" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="P9DjpCfjPrP4pt6T21ZT-1" edge="1" parent="1" source="8Ly5IL1Eb5H1WWQgIagv-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;dashed=1;" target="8Ly5IL1Eb5H1WWQgIagv-17">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="470" y="270" />
+              <mxPoint x="470" y="490" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
         <mxCell id="8Ly5IL1Eb5H1WWQgIagv-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div class=&quot;break-normal&quot;&gt;&lt;/div&gt;&lt;div class=&quot;break-normal&quot;&gt; Set cell content (number, text, formula)&lt;/div&gt;" vertex="1">
           <mxGeometry height="60" width="120" x="330" y="240" as="geometry" />
         </mxCell>
@@ -75,11 +83,16 @@
           <mxGeometry height="60" width="120" x="330" y="480" as="geometry" />
         </mxCell>
         <mxCell id="8Ly5IL1Eb5H1WWQgIagv-26" edge="1" parent="1" source="8Ly5IL1Eb5H1WWQgIagv-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;dashed=1;" target="8Ly5IL1Eb5H1WWQgIagv-17">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="470" y="590" />
+              <mxPoint x="470" y="490" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="8Ly5IL1Eb5H1WWQgIagv-31" connectable="0" parent="8Ly5IL1Eb5H1WWQgIagv-26" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="includes" vertex="1">
-          <mxGeometry relative="1" x="-0.1667" y="-3" as="geometry">
-            <mxPoint y="-3" as="offset" />
+        <mxCell id="P9DjpCfjPrP4pt6T21ZT-5" connectable="0" parent="8Ly5IL1Eb5H1WWQgIagv-26" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="includes" vertex="1">
+          <mxGeometry relative="1" x="0.5768" as="geometry">
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="8Ly5IL1Eb5H1WWQgIagv-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Load spreadsheet&amp;nbsp;" vertex="1">
@@ -91,11 +104,24 @@
         <mxCell id="8Ly5IL1Eb5H1WWQgIagv-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Detect circular dependency" vertex="1">
           <mxGeometry height="60" width="120" x="550" y="240" as="geometry" />
         </mxCell>
+        <mxCell id="P9DjpCfjPrP4pt6T21ZT-2" edge="1" parent="1" source="8Ly5IL1Eb5H1WWQgIagv-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;dashed=1;" target="8Ly5IL1Eb5H1WWQgIagv-17">
+          <mxGeometry relative="1" x="-0.1677" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="350" />
+              <mxPoint x="750" y="490" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="P9DjpCfjPrP4pt6T21ZT-3" connectable="0" parent="P9DjpCfjPrP4pt6T21ZT-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="includes" vertex="1">
+          <mxGeometry relative="1" x="0.7226" y="-3" as="geometry">
+            <mxPoint y="3" as="offset" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="8Ly5IL1Eb5H1WWQgIagv-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Update dependent cells" vertex="1">
           <mxGeometry height="60" width="120" x="550" y="320" as="geometry" />
         </mxCell>
         <mxCell id="8Ly5IL1Eb5H1WWQgIagv-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Compute formula" vertex="1">
-          <mxGeometry height="60" width="120" x="550" y="560" as="geometry" />
+          <mxGeometry height="60" width="120" x="540" y="460" as="geometry" />
         </mxCell>
         <mxCell id="8Ly5IL1Eb5H1WWQgIagv-27" edge="1" parent="1" source="8Ly5IL1Eb5H1WWQgIagv-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;dashed=1;" target="8Ly5IL1Eb5H1WWQgIagv-14">
           <mxGeometry relative="1" as="geometry">

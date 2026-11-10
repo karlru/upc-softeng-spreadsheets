@@ -23,5 +23,6 @@ The use cases are also displayed on the [use cases](use-cases.png) diagram.
    have to be done by the system when the user updates a cell's value.
 2. UC9 and UC10 extend UC7 (show error message) to notify the user about the problem.
 3. UC2 also includes UC11 (update dependent cells) as the values must be recalculated in other cells.
-4. UC6 (load spreadsheet) includes UC8 (compute formula), as the cell values must be set (computed) when the spreadsheet
+4. UC6 (load spreadsheet), as well as UC2 and UC11 include UC8 (compute formula), as the cell values must be set
+   (computed) when the spreadsheet
    is loaded from a file.
