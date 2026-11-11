@@ -1,7 +1,7 @@
 package org.upc.exceptions;
 
-public class CellValueException extends RuntimeException {
-    public CellValueException(String message) {
+public abstract class CellValueException extends RuntimeException {
+    protected CellValueException(String message) {
         super(message);
     }
 }

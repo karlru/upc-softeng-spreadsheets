@@ -12,6 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Main {
+    private static final String ERROR_PLACEHOLDER = "#ERROR";
     private static final Pattern COORDINATE_PATTERN = Pattern.compile("([A-Z]+)([0-9]+)");
 
     private static final Scanner scanner = new Scanner(System.in);
@@ -140,17 +141,17 @@ public class Main {
         CellCoordinate coordinate = readCoordinate();
         String content = spreadsheet.getCellValueAsString(coordinate);
         if (content.isEmpty()) {
-            System.out.println("Cell " + coordinate.column() + coordinate.row() + " is empty");
+            System.out.println("Cell " + coordinate.label() + " is empty");
         } else {
-            System.out.println("Cell " + coordinate.column() + coordinate.row() + ": " + content);
+            System.out.println("Cell " + coordinate.label() + ": " + content);
         }
     }
 
     private static void setCellValue(Spreadsheet spreadsheet) {
         CellCoordinate coordinate = readCoordinate();
-        System.out.print("Value for " + coordinate.column() + coordinate.row() + ": ");
+        System.out.print("Value for " + coordinate.label() + ": ");
         spreadsheet.setCellContent(coordinate, readLine());
-        System.out.println("Cell " + coordinate.column() + coordinate.row() + " updated");
+        System.out.println("Cell " + coordinate.label() + " updated");
     }
 
     private static void printSpreadsheet(Spreadsheet spreadsheet) {
@@ -168,7 +169,7 @@ public class Main {
         for (int column = 1; column <= maxColumn; column++) {
             widths[column] = CellCoordinate.columnLabel(column).length();
             for (int row = 1; row <= maxRow; row++) {
-                contents[row][column] = spreadsheet.getCellValueAsString(new CellCoordinate(CellCoordinate.columnLabel(column), row));
+                contents[row][column] = cellDisplayText(spreadsheet, new CellCoordinate(CellCoordinate.columnLabel(column), row));
                 widths[column] = Math.max(widths[column], contents[row][column].length());
             }
         }
@@ -189,6 +190,14 @@ public class Main {
                 System.out.printf(" %-" + widths[column] + "s |", contents[row][column]);
             }
             System.out.println();
+        }
+    }
+
+    private static String cellDisplayText(Spreadsheet spreadsheet, CellCoordinate coordinate) {
+        try {
+            return spreadsheet.getCellValueAsString(coordinate);
+        } catch (CellValueException e) {
+            return ERROR_PLACEHOLDER;
         }
     }
 

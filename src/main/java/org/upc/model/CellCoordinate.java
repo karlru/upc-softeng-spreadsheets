@@ -24,6 +24,10 @@ public record CellCoordinate(String column, int row) implements Comparable<CellC
         return index;
     }
 
+    public String label() {
+        return column + row;
+    }
+
     public static String columnLabel(int columnIndex) {
         // Helper function to convert the numerical sequence into the column label (A, B, AB, ...)
         StringBuilder name = new StringBuilder();
@@ -43,5 +47,10 @@ public record CellCoordinate(String column, int row) implements Comparable<CellC
             return byColumn;
         }
         return Integer.compare(row, other.row);
+    }
+
+    @Override
+    public String toString() {
+        return label();
     }
 }

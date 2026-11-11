@@ -1,6 +1,6 @@
 package org.upc.model.content;
 
-import org.upc.exceptions.CellValueException;
+import org.upc.exceptions.NonNumericOperandException;
 import org.upc.model.CellValueResolver;
 
 public final class TextContent extends CellContent {
@@ -15,7 +15,7 @@ public final class TextContent extends CellContent {
             return 0;
         }
         if (!NumericContent.isNumericText(text)) {
-            throw new CellValueException("Cannot get a number from text \"" + getContentText() + "\"");
+            throw new NonNumericOperandException("Cannot get a number from text \"" + getContentText() + "\"");
         }
         return Double.parseDouble(text);
     }
