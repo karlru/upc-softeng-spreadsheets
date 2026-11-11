@@ -14,10 +14,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-// TODO: what happens if a column contains a semicolon?
-
 public class S2VSpreadsheetSerializer implements SpreadsheetSerializer {
     private static final char CELL_SEPARATOR = ';';
+    private static final char FORMULA_ARGUMENT_SEPARATOR = ';';
+    private static final char STORED_FORMULA_ARGUMENT_SEPARATOR = ',';
 
     @Override
     public void save(Spreadsheet spreadsheet, Path file) {
@@ -67,7 +67,7 @@ public class S2VSpreadsheetSerializer implements SpreadsheetSerializer {
                 if (content == null) {
                     columnContents.add(null);
                 } else {
-                    columnContents.add(content.getContentText());
+                    columnContents.add(toStoredField(content.getContentText()));
                     lastNonEmptyColumn = column;
                 }
             }
@@ -102,11 +102,31 @@ public class S2VSpreadsheetSerializer implements SpreadsheetSerializer {
                     continue;
                 }
 
+                field = fromStoredField(field);
+
                 CellCoordinate coordinate = new CellCoordinate(CellCoordinate.columnLabel(columnIndex), rowIndex);
                 spreadsheet.setCellContent(coordinate, field);
             }
         }
 
         return spreadsheet;
+    }
+
+    private static boolean isFormula(String contentText) {
+        return contentText.trim().startsWith("=");
+    }
+
+    private static String toStoredField(String contentText) {
+        if (isFormula(contentText)) {
+            return contentText.replace(FORMULA_ARGUMENT_SEPARATOR, STORED_FORMULA_ARGUMENT_SEPARATOR);
+        }
+        return contentText;
+    }
+
+    private static String fromStoredField(String field) {
+        if (isFormula(field)) {
+            return field.replace(STORED_FORMULA_ARGUMENT_SEPARATOR, FORMULA_ARGUMENT_SEPARATOR);
+        }
+        return field;
     }
 }
