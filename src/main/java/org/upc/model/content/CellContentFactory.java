@@ -4,7 +4,7 @@ public class CellContentFactory {
     public CellContent create(String contentText) {
         String trimmed = contentText.trim();
         if (trimmed.startsWith("=")) {
-            throw new UnsupportedOperationException("Formula contents are not implemented yet");
+            return new FormulaContent(contentText);
         }
         if (NumericContent.isNumericText(trimmed)) {
             return new NumericContent(Double.parseDouble(trimmed));
