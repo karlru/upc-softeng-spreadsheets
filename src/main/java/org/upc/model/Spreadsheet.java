@@ -1,10 +1,15 @@
 package org.upc.model;
 
+import org.upc.exceptions.CircularDependencyException;
 import org.upc.model.content.CellContent;
 import org.upc.model.content.CellContentFactory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class Spreadsheet implements CellValueResolver {
     private final Map<CellCoordinate, Cell> cells;
@@ -72,10 +77,9 @@ public class Spreadsheet implements CellValueResolver {
     }
 
     private void updateCell(CellCoordinate coordinate, CellContent newContent) {
-        CellContent previousContent = getCellContent(coordinate);
-        validateChange(coordinate, previousContent, newContent);
+        validateChange(coordinate, newContent);
 
-        // From here on the change cannot fail: it is only applied.
+        // From here on the change cannot fail, it is only applied
         if (newContent == null) {
             cells.remove(coordinate);
             maxRow = findMaxRow();
@@ -94,8 +98,46 @@ public class Spreadsheet implements CellValueResolver {
         maxColumn = Math.max(maxColumn, coordinate.columnIndex());
     }
 
-    private void validateChange(CellCoordinate coordinate, CellContent previousContent, CellContent newContent) {
-        // TODO: check for circular dependencies and reject modification if present
+    private void validateChange(CellCoordinate coordinate, CellContent newContent) {
+        if (newContent == null) {
+            return;
+        }
+        for (CellCoordinate dependency : newContent.getDependencies()) {
+            // Try to create a path from the dependencies to the cell
+            // If that path exists, we have a loop and raise an error
+            List<String> path = pathTo(dependency, coordinate, new HashSet<>());
+            if (path != null) {
+                List<String> cycle = new ArrayList<>();
+                cycle.add(coordinate.label());
+                cycle.addAll(path);
+                throw new CircularDependencyException(cycle);
+            }
+        }
+    }
+
+    private List<String> pathTo(CellCoordinate from, CellCoordinate target, Set<CellCoordinate> visited) {
+        // Recursively create the path from one cell to another
+        if (from.equals(target)) {
+            List<String> path = new ArrayList<>();
+            path.add(target.label());
+            return path;
+        }
+        if (!visited.add(from)) {
+            return null;
+        }
+
+        CellContent content = getCellContent(from);
+        if (content == null) {
+            return null;
+        }
+        for (CellCoordinate next : content.getDependencies()) {
+            List<String> path = pathTo(next, target, visited);
+            if (path != null) {
+                path.addFirst(from.label());
+                return path;
+            }
+        }
+        return null;
     }
 
     public boolean isEmpty() {

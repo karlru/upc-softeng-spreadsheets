@@ -1,5 +1,6 @@
 package org.upc.persistence;
 
+import org.upc.exceptions.CircularDependencyException;
 import org.upc.exceptions.FormulaSyntaxException;
 import org.upc.exceptions.SpreadsheetFileException;
 import org.upc.model.CellCoordinate;
@@ -109,8 +110,7 @@ public class S2VSpreadsheetSerializer implements SpreadsheetSerializer {
                 CellCoordinate coordinate = new CellCoordinate(CellCoordinate.columnLabel(columnIndex), rowIndex);
                 try {
                     spreadsheet.setCellContent(coordinate, field);
-                } catch (FormulaSyntaxException e) {
-                    // TODO: also handle other kinds of errors (such as circular dependencies)
+                } catch (FormulaSyntaxException | CircularDependencyException e) {
                     spreadsheet.setCellContent(coordinate, new InvalidFormulaContent(field, e));
                 }
             }
