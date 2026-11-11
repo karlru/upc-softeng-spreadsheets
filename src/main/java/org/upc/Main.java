@@ -3,7 +3,6 @@ package org.upc;
 import org.upc.model.CellCoordinate;
 import org.upc.model.Spreadsheet;
 
-import java.util.Optional;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -75,11 +74,11 @@ public class Main {
 
     private static void getCellValue(Spreadsheet spreadsheet) {
         CellCoordinate coordinate = readCoordinate();
-        Optional<String> content = spreadsheet.getCellContent(coordinate);
+        String content = spreadsheet.getCellValueAsString(coordinate);
         if (content.isEmpty()) {
             System.out.println("Cell " + coordinate.column() + coordinate.row() + " is empty");
         } else {
-            System.out.println("Cell " + coordinate.column() + coordinate.row() + ": " + content.get());
+            System.out.println("Cell " + coordinate.column() + coordinate.row() + ": " + content);
         }
     }
 
@@ -105,9 +104,7 @@ public class Main {
         for (int column = 1; column <= maxColumn; column++) {
             widths[column] = CellCoordinate.columnLabel(column).length();
             for (int row = 1; row <= maxRow; row++) {
-                contents[row][column] = spreadsheet
-                        .getCellContent(new CellCoordinate(CellCoordinate.columnLabel(column), row))
-                        .orElse("");
+                contents[row][column] = spreadsheet.getCellValueAsString(new CellCoordinate(CellCoordinate.columnLabel(column), row));
                 widths[column] = Math.max(widths[column], contents[row][column].length());
             }
         }

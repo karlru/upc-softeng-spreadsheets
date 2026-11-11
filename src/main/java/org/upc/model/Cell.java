@@ -1,17 +1,19 @@
 package org.upc.model;
 
-public class Cell {
-    private String content;
+import org.upc.model.content.CellContent;
 
-    public Cell(String content) {
+public class Cell {
+    private CellContent content;
+
+    public Cell(CellContent content) {
         this.content = content;
     }
 
-    public String getContent() {
+    public CellContent getContent() {
         return content;
     }
 
-    protected void setContent(String content) {
+    protected void setContent(CellContent content) {
         this.content = content;
     }
 }

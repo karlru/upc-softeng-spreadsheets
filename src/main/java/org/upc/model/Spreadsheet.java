@@ -1,11 +1,14 @@
 package org.upc.model;
 
+import org.upc.model.content.CellContent;
+import org.upc.model.content.CellContentFactory;
+
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
-public class Spreadsheet {
+public class Spreadsheet implements CellValueResolver {
     private final Map<CellCoordinate, Cell> cells;
+    private final CellContentFactory contentFactory = new CellContentFactory();
 
     private int maxRow;
     private int maxColumn;
@@ -46,9 +49,15 @@ public class Spreadsheet {
         return maxColumn;
     }
 
-    public Optional<String> getCellContent(CellCoordinate coordinate) {
-        // Cells that were never set are not stored, so a missing cell means empty content.
-        return Optional.ofNullable(cells.get(coordinate)).map(Cell::getContent);
+    public String getCellValueAsString(CellCoordinate coordinate) {
+        Cell cell = cells.get(coordinate);
+        return cell == null ? "" : cell.getContent().getValueAsString(this);
+    }
+
+    @Override
+    public double getCellValueAsDouble(CellCoordinate coordinate) {
+        Cell cell = cells.get(coordinate);
+        return cell == null ? 0 : cell.getContent().getValueAsDouble(this);
     }
 
     public void setCellContent(CellCoordinate coordinate, String content) {
@@ -59,11 +68,12 @@ public class Spreadsheet {
             return;
         }
 
+        CellContent newContent = contentFactory.create(content);
         Cell cell = cells.get(coordinate);
         if (cell == null) {
-            cells.put(coordinate, new Cell(content));
+            cells.put(coordinate, new Cell(newContent));
         } else {
-            cell.setContent(content);
+            cell.setContent(newContent);
         }
 
         maxRow = Math.max(maxRow, coordinate.row());
