@@ -1,17 +1,17 @@
 package org.upc.model.content;
 
-import org.upc.exceptions.FormulaSyntaxException;
+import org.upc.exceptions.CellValueException;
 import org.upc.model.CellValueResolver;
 
 public final class InvalidFormulaContent extends CellContent {
-    private final FormulaSyntaxException error;
+    private final CellValueException error;
 
-    public InvalidFormulaContent(String formulaText, FormulaSyntaxException error) {
+    public InvalidFormulaContent(String formulaText, CellValueException error) {
         super(formulaText);
         this.error = error;
     }
 
-    public FormulaSyntaxException getError() {
+    public CellValueException getError() {
         return error;
     }
 

@@ -5,7 +5,6 @@ import org.upc.model.content.CellContentFactory;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class Spreadsheet implements CellValueResolver {
     private final Map<CellCoordinate, Cell> cells;
@@ -62,18 +61,28 @@ public class Spreadsheet implements CellValueResolver {
 
     public void setCellContent(CellCoordinate coordinate, String content) {
         if (content == null || content.isBlank()) {
-            clearCell(coordinate);
+            updateCell(coordinate, null);
             return;
         }
-
-        // Prepare the content to be set
-
-        // TODO: check for circular dependencies and reject modification if present
-        setCellContent(coordinate, contentFactory.create(content));
+        updateCell(coordinate, contentFactory.create(content));
     }
 
     public void setCellContent(CellCoordinate coordinate, CellContent newContent) {
-        Objects.requireNonNull(newContent, "content");
+        updateCell(coordinate, newContent);
+    }
+
+    private void updateCell(CellCoordinate coordinate, CellContent newContent) {
+        CellContent previousContent = getCellContent(coordinate);
+        validateChange(coordinate, previousContent, newContent);
+
+        // From here on the change cannot fail: it is only applied.
+        if (newContent == null) {
+            cells.remove(coordinate);
+            maxRow = findMaxRow();
+            maxColumn = findMaxColumn();
+            return;
+        }
+
         Cell cell = cells.get(coordinate);
         if (cell == null) {
             cells.put(coordinate, new Cell(newContent));
@@ -85,10 +94,8 @@ public class Spreadsheet implements CellValueResolver {
         maxColumn = Math.max(maxColumn, coordinate.columnIndex());
     }
 
-    private void clearCell(CellCoordinate coordinate) {
-        cells.remove(coordinate);
-        maxRow = findMaxRow();
-        maxColumn = findMaxColumn();
+    private void validateChange(CellCoordinate coordinate, CellContent previousContent, CellContent newContent) {
+        // TODO: check for circular dependencies and reject modification if present
     }
 
     public boolean isEmpty() {
