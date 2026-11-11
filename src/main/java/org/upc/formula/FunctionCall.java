@@ -1,5 +1,6 @@
 package org.upc.formula;
 
+import org.upc.formula.function.Function;
 import org.upc.model.CellCoordinate;
 
 import java.util.List;

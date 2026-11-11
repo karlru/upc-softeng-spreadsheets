@@ -1,13 +1,38 @@
 package org.upc.formula;
 
 import org.upc.exceptions.FormulaSyntaxException;
+import org.upc.formula.function.Average;
+import org.upc.formula.function.Function;
+import org.upc.formula.function.Max;
+import org.upc.formula.function.Min;
+import org.upc.formula.function.Sum;
+import org.upc.formula.operator.Addition;
+import org.upc.formula.operator.Division;
+import org.upc.formula.operator.Multiplication;
+import org.upc.formula.operator.Operator;
+import org.upc.formula.operator.Subtraction;
 import org.upc.model.CellCoordinate;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class FormulaParser {
+    private static final Map<TokenType, Operator> OPERATORS = Map.of(
+            TokenType.PLUS, new Addition(),
+            TokenType.MINUS, new Subtraction(),
+            TokenType.TIMES, new Multiplication(),
+            TokenType.DIVIDE, new Division()
+    );
+
+    private static final Map<String, Function> FUNCTIONS = Map.of(
+            "SUMA", new Sum(),
+            "MIN", new Min(),
+            "MAX", new Max(),
+            "PROMEDIO", new Average()
+    );
+
     private List<Token> tokens;
     private int index;
 
@@ -26,8 +51,7 @@ public class FormulaParser {
     private FormulaExpr expression() {
         FormulaExpr left = term();
         while (check(TokenType.PLUS) || check(TokenType.MINUS)) {
-            Operator operator = advance().type() == TokenType.PLUS ? Operator.PLUS : Operator.MINUS;
-            left = new BinaryOperation(operator, left, term());
+            left = new BinaryOperation(operator(advance()), left, term());
         }
         if (check(TokenType.COLON)) {
             if (peek(1).type() == TokenType.IDENT) {
@@ -41,8 +65,7 @@ public class FormulaParser {
     private FormulaExpr term() {
         FormulaExpr left = unary();
         while (check(TokenType.TIMES) || check(TokenType.DIVIDE)) {
-            Operator operator = advance().type() == TokenType.TIMES ? Operator.TIMES : Operator.DIVIDE;
-            left = new BinaryOperation(operator, left, unary());
+            left = new BinaryOperation(operator(advance()), left, unary());
         }
         return left;
     }
@@ -84,8 +107,11 @@ public class FormulaParser {
     }
 
     private FormulaExpr functionCall(Token nameToken) {
-        Function function = functionName(nameToken);
-        String name = function.name();
+        String name = nameToken.text().toUpperCase(Locale.ROOT);
+        Function function = FUNCTIONS.get(name);
+        if (function == null) {
+            throw new FormulaSyntaxException("Unknown function '" + nameToken.text() + "'", nameToken.position());
+        }
 
         Token open = advance();     // '('
         List<Argument> arguments = new ArrayList<>();
@@ -107,12 +133,12 @@ public class FormulaParser {
         return new FunctionCall(function, arguments);
     }
 
-    private Function functionName(Token token) {
-        try {
-            return Function.valueOf(token.text().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            throw new FormulaSyntaxException("Unknown function '" + token.text() + "'", token.position());
+    private Operator operator(Token token) {
+        Operator operator = OPERATORS.get(token.type());
+        if (operator == null) {
+            throw new FormulaSyntaxException("Expected an operator", token.position());
         }
+        return operator;
     }
 
     private Argument argument() {
