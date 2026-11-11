@@ -6,7 +6,7 @@ public final class NumericContent extends CellContent {
     private final double value;
 
     public NumericContent(double value) {
-        super(format(value));
+        super(formatNumber(value));
         this.value = value;
     }
 
@@ -19,18 +19,8 @@ public final class NumericContent extends CellContent {
         try {
             Double.parseDouble(text);
             return true;
-        } catch(NumberFormatException e){
+        } catch (NumberFormatException e) {
             return false;
         }
-    }
-
-    private static String format(double value) {
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Numeric content must be finite: " + value);
-        }
-        if (value == Math.rint(value) && Math.abs(value) < 1e15) {
-            return Long.toString((long) value);
-        }
-        return Double.toString(value);
     }
 }

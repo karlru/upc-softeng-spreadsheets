@@ -61,6 +61,7 @@ public class Spreadsheet implements CellValueResolver {
     @Override
     public double getCellValueAsDouble(CellCoordinate coordinate) {
         Cell cell = cells.get(coordinate);
+        // An empty cell counts as 0, also inside ranges
         return cell == null ? 0 : cell.getContent().getValueAsDouble(this);
     }
 

@@ -25,4 +25,14 @@ public abstract class CellContent {
     public String getValueAsString(CellValueResolver resolver) {
         return contentText;
     }
+
+    protected static String formatNumber(double value) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Not a finite number: " + value);
+        }
+        if (value == Math.rint(value) && Math.abs(value) < 1e15) {
+            return Long.toString((long) value);
+        }
+        return Double.toString(value);
+    }
 }

@@ -1,5 +1,6 @@
 package org.upc.model.content;
 
+import org.upc.exceptions.NonFiniteResultException;
 import org.upc.formula.FormulaExpr;
 import org.upc.model.CellCoordinate;
 import org.upc.model.CellValueResolver;
@@ -20,10 +21,6 @@ public final class FormulaContent extends CellContent {
         this.dependencies = Set.copyOf(collected);
     }
 
-    public FormulaExpr getExpression() {
-        return expression;
-    }
-
     @Override
     public Set<CellCoordinate> getDependencies() {
         return dependencies;
@@ -31,14 +28,15 @@ public final class FormulaContent extends CellContent {
 
     @Override
     public double getValueAsDouble(CellValueResolver resolver) {
-        // TODO: evaluate the parsed expression, reading the referenced cells through the
-        //  resolver; problems must be reported with the typed CellValueException subclasses
-        return 0;
+        double value = expression.evaluate(resolver);
+        if (!Double.isFinite(value)) {
+            throw new NonFiniteResultException("The formula does not give a finite number: " + value);
+        }
+        return value;
     }
 
     @Override
     public String getValueAsString(CellValueResolver resolver) {
-        // TODO: return the textual representation of the computed value, not the formula itself
-        return getContentText();
+        return formatNumber(getValueAsDouble(resolver));
     }
 }
