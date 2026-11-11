@@ -19,12 +19,6 @@ public class Spreadsheet implements CellValueResolver {
         maxColumn = 0;
     }
 
-    public Spreadsheet(Map<CellCoordinate, Cell> cells) {
-        this.cells = cells;
-        maxRow = findMaxRow();
-        maxColumn = findMaxColumn();
-    }
-
     private int findMaxRow() {
         int maxRow = 0;
         for (CellCoordinate coordinate : cells.keySet()) {
@@ -47,6 +41,11 @@ public class Spreadsheet implements CellValueResolver {
 
     public int getMaxColumn() {
         return maxColumn;
+    }
+
+    public CellContent getCellContent(CellCoordinate coordinate) {
+        Cell cell = cells.get(coordinate);
+        return cell == null ? null : cell.getContent();
     }
 
     public String getCellValueAsString(CellCoordinate coordinate) {

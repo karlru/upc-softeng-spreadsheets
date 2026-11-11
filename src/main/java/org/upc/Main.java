@@ -1,17 +1,21 @@
 package org.upc;
 
+import org.upc.exceptions.CellValueException;
+import org.upc.exceptions.SpreadsheetFileException;
 import org.upc.model.CellCoordinate;
 import org.upc.model.Spreadsheet;
 
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Main {
-    private static final String NOT_IMPLEMENTED = "Not implemented yet";
     private static final Pattern COORDINATE_PATTERN = Pattern.compile("([A-Z]+)([0-9]+)");
 
     private static final Scanner scanner = new Scanner(System.in);
+    private static final SpreadsheetSystem system = new SpreadsheetSystem();
 
     public static void main(String[] args) {
         boolean running = true;
@@ -30,45 +34,105 @@ public class Main {
 
         switch (readOption(1, 3)) {
             case 1:
-                createSpreadsheet();
+                editSpreadsheet(new Spreadsheet(), "New spreadsheet", null);
                 return true;
             case 2:
-                System.out.println(NOT_IMPLEMENTED);
+                openSpreadsheet();
                 return true;
             default:
                 return false;
         }
     }
 
-    private static void createSpreadsheet() {
-        Spreadsheet spreadsheet = new Spreadsheet();
+    private static void editSpreadsheet(Spreadsheet spreadsheet, String title, Path file) {
+        Path currentFile = file;
         boolean editing = true;
         while (editing) {
             System.out.println();
-            System.out.println("=== New spreadsheet ===");
+            System.out.println("=== " + title + " ===");
             System.out.println("1. Get cell value");
             System.out.println("2. Set cell value");
             System.out.println("3. Show whole spreadsheet");
             System.out.println("4. Save spreadsheet");
             System.out.println("5. Return to start");
 
-            switch (readOption(1, 5)) {
-                case 1:
-                    getCellValue(spreadsheet);
-                    break;
-                case 2:
-                    setCellValue(spreadsheet);
-                    break;
-                case 3:
-                    printSpreadsheet(spreadsheet);
-                    break;
-                case 4:
-                    System.out.println(NOT_IMPLEMENTED);
-                    break;
-                default:
-                    editing = false;
-                    break;
+            try {
+                switch (readOption(1, 5)) {
+                    case 1:
+                        getCellValue(spreadsheet);
+                        break;
+                    case 2:
+                        setCellValue(spreadsheet);
+                        break;
+                    case 3:
+                        printSpreadsheet(spreadsheet);
+                        break;
+                    case 4:
+                        currentFile = saveSpreadsheet(spreadsheet, currentFile);
+                        break;
+                    default:
+                        editing = false;
+                        break;
+                }
+            } catch (CellValueException e) {
+                System.out.println(e.getMessage());
             }
+        }
+    }
+
+    private static void openSpreadsheet() {
+        System.out.print("File to open: ");
+        Path file = readPath(readLine());
+        if (file == null) {
+            return;
+        }
+        try {
+            Spreadsheet spreadsheet = system.loadSpreadsheet(file);
+            editSpreadsheet(spreadsheet, "Spreadsheet " + file, file);
+        } catch (SpreadsheetFileException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private static Path saveSpreadsheet(Spreadsheet spreadsheet, Path currentFile) {
+        String defaultFile = currentFile == null ? "" : " [" + currentFile + "]";
+        System.out.print("File to save to" + defaultFile + ": ");
+        String input = readLine();
+
+        Path file;
+        if (input.isEmpty()) {
+            if (currentFile == null) {
+                System.out.println("A file name is required.");
+                return null;
+            }
+            file = currentFile;
+        } else {
+            file = readPath(input);
+            if (file == null) {
+                return currentFile;
+            }
+        }
+
+        try {
+            system.saveSpreadsheet(spreadsheet, file);
+            System.out.println("Spreadsheet saved to " + file);
+            return file;
+        } catch (SpreadsheetFileException e) {
+            System.out.println(e.getMessage());
+            return currentFile;
+        }
+    }
+
+    private static Path readPath(String input) {
+        if (input.isEmpty()) {
+            System.out.println("A file name is required.");
+            return null;
+        }
+        try {
+            return Path.of(input);
+        } catch (InvalidPathException e) {
+            System.out.println("Invalid path: " + input);
+            return null;
         }
     }
 
