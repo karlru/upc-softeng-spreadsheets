@@ -58,16 +58,28 @@ public class S2VSpreadsheetSerializer implements SpreadsheetSerializer {
         int maxColumn = spreadsheet.getMaxColumn();
 
         for (int row = 1; row <= maxRow; row++) {
-            StringBuilder line = new StringBuilder();
+            List<String> columnContents = new ArrayList<>();
+            int lastNonEmptyColumn = 0;
 
             for (int column = 1; column <= maxColumn; column++) {
-                if (column > 1) {
-                    line.append(CELL_SEPARATOR);
-                }
-
                 CellCoordinate coordinate = new CellCoordinate(CellCoordinate.columnLabel(column), row);
                 CellContent content = spreadsheet.getCellContent(coordinate);
-                line.append(content == null ? "" : content.getContentText());
+                if (content == null) {
+                    columnContents.add(null);
+                } else {
+                    columnContents.add(content.getContentText());
+                    lastNonEmptyColumn = column;
+                }
+            }
+
+            StringBuilder line = new StringBuilder();
+
+            for (int column = 0; column < lastNonEmptyColumn; column++) {
+                if (column > 0) {
+                    line.append(CELL_SEPARATOR);
+                }
+                String content = columnContents.get(column);
+                line.append(content == null ? "" : content);
             }
 
             lines.add(line.toString());
