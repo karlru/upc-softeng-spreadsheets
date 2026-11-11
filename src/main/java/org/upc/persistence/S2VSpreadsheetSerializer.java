@@ -1,9 +1,11 @@
 package org.upc.persistence;
 
+import org.upc.exceptions.FormulaSyntaxException;
 import org.upc.exceptions.SpreadsheetFileException;
 import org.upc.model.CellCoordinate;
 import org.upc.model.Spreadsheet;
 import org.upc.model.content.CellContent;
+import org.upc.model.content.InvalidFormulaContent;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -105,7 +107,12 @@ public class S2VSpreadsheetSerializer implements SpreadsheetSerializer {
                 field = fromStoredField(field);
 
                 CellCoordinate coordinate = new CellCoordinate(CellCoordinate.columnLabel(columnIndex), rowIndex);
-                spreadsheet.setCellContent(coordinate, field);
+                try {
+                    spreadsheet.setCellContent(coordinate, field);
+                } catch (FormulaSyntaxException e) {
+                    // TODO: also handle other kinds of errors (such as circular dependencies)
+                    spreadsheet.setCellContent(coordinate, new InvalidFormulaContent(field, e));
+                }
             }
         }
 
