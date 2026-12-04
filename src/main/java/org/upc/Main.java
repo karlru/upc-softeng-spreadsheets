@@ -160,8 +160,8 @@ public class Main {
             return;
         }
 
-        int maxRow = spreadsheet.getMaxRow();
-        int maxColumn = spreadsheet.getMaxColumn();
+        int maxRow = spreadsheet.getBounds().maxRow();
+        int maxColumn = spreadsheet.getBounds().maxColumn();
 
         // Column width = widest of the header and any value in that column.
         String[][] contents = new String[maxRow + 1][maxColumn + 1];

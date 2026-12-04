@@ -7,7 +7,7 @@ import java.util.List;
 
 public record CellRange(CellCoordinate from, CellCoordinate to) {
     public CellRange {
-        if (from.compareTo(to) > 0) {
+        if (from.columnIndex() > to.columnIndex() || from.row() > to.row()) {
             throw new IllegalArgumentException("Range start must be above and to the left of its end");
         }
     }

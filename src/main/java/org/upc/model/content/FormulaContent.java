@@ -1,5 +1,6 @@
 package org.upc.model.content;
 
+import org.upc.exceptions.CellValueException;
 import org.upc.exceptions.NonFiniteResultException;
 import org.upc.formula.FormulaExpr;
 import org.upc.model.CellCoordinate;
@@ -11,6 +12,10 @@ import java.util.Set;
 public final class FormulaContent extends CellContent {
     private final FormulaExpr expression;
     private final Set<CellCoordinate> dependencies;
+
+    private boolean computed;
+    private double computedValue;
+    private CellValueException computedError;
 
     public FormulaContent(String formulaText, FormulaExpr expression) {
         super(formulaText);
@@ -27,12 +32,39 @@ public final class FormulaContent extends CellContent {
     }
 
     @Override
+    public boolean isFormula() {
+        return true;
+    }
+
+    @Override
+    public void invalidate() {
+        computed = false;
+        computedError = null;
+    }
+
+    @Override
     public double getValueAsDouble(CellValueResolver resolver) {
-        double value = expression.evaluate(resolver);
-        if (!Double.isFinite(value)) {
-            throw new NonFiniteResultException("The formula does not give a finite number: " + value);
+        if (computed) {
+            if (computedError != null) {
+                throw computedError;
+            }
+            return computedValue;
         }
-        return value;
+
+        try {
+            double value = expression.evaluate(resolver);
+            if (!Double.isFinite(value)) {
+                throw new NonFiniteResultException("The formula does not give a finite number: " + value);
+            }
+            computedValue = value;
+            computedError = null;
+            computed = true;
+            return value;
+        } catch (CellValueException e) {
+            computedError = e;
+            computed = true;
+            throw e;
+        }
     }
 
     @Override

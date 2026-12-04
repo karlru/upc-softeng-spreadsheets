@@ -4,6 +4,7 @@ import org.upc.exceptions.CircularDependencyException;
 import org.upc.exceptions.FormulaSyntaxException;
 import org.upc.exceptions.SpreadsheetFileException;
 import org.upc.model.CellCoordinate;
+import org.upc.model.SheetBounds;
 import org.upc.model.Spreadsheet;
 import org.upc.model.content.CellContent;
 import org.upc.model.content.InvalidFormulaContent;
@@ -57,16 +58,15 @@ public class S2VSpreadsheetSerializer implements SpreadsheetSerializer {
 
     public List<String> serialize(Spreadsheet spreadsheet) {
         List<String> lines = new ArrayList<>();
-        int maxRow = spreadsheet.getMaxRow();
-        int maxColumn = spreadsheet.getMaxColumn();
+        SheetBounds bounds = spreadsheet.getBounds();
 
-        for (int row = 1; row <= maxRow; row++) {
+        for (int row = 1; row <= bounds.maxRow(); row++) {
             List<String> columnContents = new ArrayList<>();
             int lastNonEmptyColumn = 0;
 
-            for (int column = 1; column <= maxColumn; column++) {
+            for (int column = 1; column <= bounds.maxColumn(); column++) {
                 CellCoordinate coordinate = new CellCoordinate(CellCoordinate.columnLabel(column), row);
-                CellContent content = spreadsheet.getCellContent(coordinate);
+                CellContent content = spreadsheet.getCellContent(coordinate).orElse(null);
                 if (content == null) {
                     columnContents.add(null);
                 } else {

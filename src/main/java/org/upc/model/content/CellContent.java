@@ -1,5 +1,6 @@
 package org.upc.model.content;
 
+import org.upc.exceptions.NonFiniteResultException;
 import org.upc.model.CellCoordinate;
 import org.upc.model.CellValueResolver;
 
@@ -20,6 +21,12 @@ public abstract class CellContent {
         return Set.of();
     }
 
+    public boolean isFormula() {
+        return false;
+    }
+
+    public void invalidate() {}
+
     public abstract double getValueAsDouble(CellValueResolver resolver);
 
     public String getValueAsString(CellValueResolver resolver) {
@@ -28,7 +35,7 @@ public abstract class CellContent {
 
     protected static String formatNumber(double value) {
         if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Not a finite number: " + value);
+            throw new NonFiniteResultException("Not a finite number: " + value);
         }
         if (value == Math.rint(value) && Math.abs(value) < 1e15) {
             return Long.toString((long) value);

@@ -2,18 +2,29 @@ package org.upc.model;
 
 import org.upc.model.content.CellContent;
 
-public class Cell {
+public final class Cell {
+    private final CellCoordinate coordinate;
     private CellContent content;
 
-    public Cell(CellContent content) {
+    Cell(CellCoordinate coordinate, CellContent content) {
+        this.coordinate = coordinate;
         this.content = content;
+    }
+
+    public CellCoordinate getCoordinate() {
+        return coordinate;
     }
 
     public CellContent getContent() {
         return content;
     }
 
-    protected void setContent(CellContent content) {
+    void setContent(CellContent content) {
         this.content = content;
+        content.invalidate();
+    }
+
+    void invalidate() {
+        content.invalidate();
     }
 }

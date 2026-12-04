@@ -2,7 +2,11 @@ package org.upc.model.content;
 
 import org.upc.model.CellValueResolver;
 
+import java.util.regex.Pattern;
+
 public final class NumericContent extends CellContent {
+    private static final Pattern NUMERIC_TEXT = Pattern.compile("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?");
+
     private final double value;
 
     public NumericContent(double value) {
@@ -16,11 +20,6 @@ public final class NumericContent extends CellContent {
     }
 
     public static boolean isNumericText(String text) {
-        try {
-            Double.parseDouble(text);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
+        return NUMERIC_TEXT.matcher(text).matches();
     }
 }
