@@ -1,5 +1,6 @@
-package org.upc.formula;
+package org.upc.formula.argument;
 
+import org.upc.formula.CellRange;
 import org.upc.model.CellCoordinate;
 import org.upc.model.CellValueResolver;
 

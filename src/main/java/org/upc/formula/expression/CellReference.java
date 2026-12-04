@@ -1,18 +1,18 @@
-package org.upc.formula;
+package org.upc.formula.expression;
 
 import org.upc.model.CellCoordinate;
 import org.upc.model.CellValueResolver;
 
 import java.util.Set;
 
-public record Negation(FormulaExpr operand) implements FormulaExpr {
+public record CellReference(CellCoordinate coordinate) implements FormulaExpr {
     @Override
     public void collectDependencies(Set<CellCoordinate> into) {
-        operand.collectDependencies(into);
+        into.add(coordinate);
     }
 
     @Override
     public double evaluate(CellValueResolver resolver) {
-        return -operand.evaluate(resolver);
+        return resolver.getCellValueAsDouble(coordinate);
     }
 }

@@ -1,4 +1,4 @@
-package org.upc.formula;
+package org.upc.formula.expression;
 
 import org.upc.formula.operator.Operator;
 import org.upc.model.CellCoordinate;

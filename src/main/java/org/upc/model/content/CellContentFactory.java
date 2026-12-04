@@ -1,6 +1,6 @@
 package org.upc.model.content;
 
-import org.upc.formula.FormulaExpr;
+import org.upc.formula.expression.FormulaExpr;
 import org.upc.formula.FormulaParser;
 
 public class CellContentFactory {

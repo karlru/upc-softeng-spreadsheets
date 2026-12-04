@@ -2,7 +2,7 @@ package org.upc.model.content;
 
 import org.upc.exceptions.CellValueException;
 import org.upc.exceptions.NonFiniteResultException;
-import org.upc.formula.FormulaExpr;
+import org.upc.formula.expression.FormulaExpr;
 import org.upc.model.CellCoordinate;
 import org.upc.model.CellValueResolver;
 

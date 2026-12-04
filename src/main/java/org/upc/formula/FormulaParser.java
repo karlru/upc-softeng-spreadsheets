@@ -1,6 +1,10 @@
 package org.upc.formula;
 
 import org.upc.exceptions.FormulaSyntaxException;
+import org.upc.formula.argument.Argument;
+import org.upc.formula.argument.RangeArgument;
+import org.upc.formula.argument.ValueArgument;
+import org.upc.formula.expression.*;
 import org.upc.formula.function.Average;
 import org.upc.formula.function.Function;
 import org.upc.formula.function.Max;

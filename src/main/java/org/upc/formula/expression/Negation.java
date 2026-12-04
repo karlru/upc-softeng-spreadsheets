@@ -1,18 +1,18 @@
-package org.upc.formula;
+package org.upc.formula.expression;
 
 import org.upc.model.CellCoordinate;
 import org.upc.model.CellValueResolver;
 
 import java.util.Set;
 
-public record NumberLiteral(double value) implements FormulaExpr {
+public record Negation(FormulaExpr operand) implements FormulaExpr {
     @Override
     public void collectDependencies(Set<CellCoordinate> into) {
-        // A number does not depend on any cell.
+        operand.collectDependencies(into);
     }
 
     @Override
     public double evaluate(CellValueResolver resolver) {
-        return value;
+        return -operand.evaluate(resolver);
     }
 }
