@@ -4,6 +4,7 @@ import org.upc.exceptions.CellValueException;
 import org.upc.exceptions.SpreadsheetFileException;
 import org.upc.model.CellCoordinate;
 import org.upc.model.Spreadsheet;
+import org.upc.model.content.CellContent;
 
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -149,8 +150,27 @@ public class Main {
 
     private static void setCellValue(Spreadsheet spreadsheet) {
         CellCoordinate coordinate = readCoordinate();
-        System.out.print("Value for " + coordinate.label() + ": ");
-        spreadsheet.setCellContent(coordinate, readLine());
+        String current = spreadsheet.getCellContent(coordinate)
+                .map(CellContent::getContentText)
+                .orElse("");
+
+        if (current.isEmpty()) {
+            System.out.print("Value for " + coordinate.label() + ": ");
+        } else {
+            System.out.print("Value for " + coordinate.label() + " [" + current + "] (Enter to keep, /clear to empty): ");
+        }
+
+        String input = readLine();
+        if (input.isEmpty() && !current.isEmpty()) {
+            System.out.println("Cell " + coordinate.label() + " unchanged");
+            return;
+        }
+
+        if (input.equals("/clear")) {
+            spreadsheet.clearCell(coordinate);
+        } else {
+            spreadsheet.setCellContent(coordinate, input);
+        }
         System.out.println("Cell " + coordinate.label() + " updated");
     }
 
